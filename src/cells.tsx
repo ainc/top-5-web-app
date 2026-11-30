@@ -2,11 +2,11 @@
 // Each change calls onPatch, and the board writes it onto the selected week.
 
 import type { CustomCellRendererProps } from "ag-grid-react";
-import { useEffect, useRef, useState } from "react";
 import type { TaskDoneField, TaskLabelField } from "./taskSlots";
 import type { GridRow } from "./types";
 import { taskPlainText } from "./taskMarkup";
 import { TaskEditor, TaskHtml } from "./taskRich";
+import { useDraftText } from "./useDraftText";
 
 type TaskFields = {
   doneField: TaskDoneField;
@@ -19,43 +19,6 @@ export type GridContext = {
 };
 
 type TaskCellProps = CustomCellRendererProps<GridRow, string, GridContext> & TaskFields;
-
-// The letters being typed stay here until blur. The week in React state is
-// replaced when Supabase pushes a reload. If that reload is a snapshot from
-// before the blur, copying it back into the box wipes the title, and blur
-// then thinks nothing changed, so the title is never saved.
-export function useDraftText(value: string): {
-  draft: string;
-  edit: (next: string) => void;
-  commit: (onCommit: (next: string) => void) => void;
-} {
-  const [draft, setDraft] = useState(value);
-  const draftRef = useRef(value);
-  const valueRef = useRef(value);
-  const dirty = useRef(false);
-  valueRef.current = value;
-
-  useEffect(() => {
-    if (dirty.current) return;
-    draftRef.current = value;
-    setDraft(value);
-  }, [value]);
-
-  return {
-    draft,
-    edit(next: string) {
-      draftRef.current = next;
-      dirty.current = next !== valueRef.current;
-      setDraft(next);
-    },
-    commit(onCommit: (next: string) => void) {
-      const next = draftRef.current;
-      const changed = dirty.current && next !== valueRef.current;
-      dirty.current = false;
-      if (changed) onCommit(next);
-    },
-  };
-}
 
 // One priority column: a done checkbox plus the task label.
 // The label is saved on blur so typing does not rebuild the grid on every keystroke.

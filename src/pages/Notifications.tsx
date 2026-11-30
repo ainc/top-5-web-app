@@ -9,11 +9,11 @@
 
 import { Inbox } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
-import { Link, NavLink } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { canOpenAdmin, useAuth } from "../auth";
 import { ScorecardLoading } from "../ScorecardLoading";
 import { ForbiddenPage } from "./Forbidden";
-import { loadNotices, markNoticesRead, refreshSeasonReminder, subscribeToNotices, unreadCount, type StaffNotice } from "../notifications";
+import { loadNotices, markNoticesRead, refreshSeasonReminder, subscribeToNotices, type StaffNotice } from "../notifications";
 
 function when(iso: string): string {
   const date = new Date(iso);
@@ -24,44 +24,6 @@ function when(iso: string): string {
     hour: "numeric",
     minute: "2-digit",
   });
-}
-
-export function StaffInbox() {
-  const { profileId } = useAuth();
-  const [unread, setUnread] = useState(0);
-
-  const refresh = useCallback(() => {
-    if (!profileId) return;
-    unreadCount(profileId)
-      .then(setUnread)
-      .catch(() => setUnread(0));
-  }, [profileId]);
-
-  useEffect(() => {
-    if (!profileId) return;
-    refreshSeasonReminder()
-      .catch(() => undefined)
-      .finally(refresh);
-    const channel = subscribeToNotices(refresh);
-    window.addEventListener("top5-notifications", refresh);
-    return () => {
-      window.removeEventListener("top5-notifications", refresh);
-      void channel.unsubscribe();
-    };
-  }, [profileId, refresh]);
-
-  const label = unread > 0 ? `Notifications, ${unread} unread` : "Notifications";
-  return (
-    <NavLink
-      to="/notifications"
-      className={({ isActive }) => (isActive ? "inbox-link active" : "inbox-link")}
-      aria-label={label}
-      title={label}
-    >
-      <Inbox aria-hidden="true" />
-      {unread > 0 ? <span className="inbox-count">{unread > 9 ? "9+" : unread}</span> : null}
-    </NavLink>
-  );
 }
 
 export function NotificationsPage() {

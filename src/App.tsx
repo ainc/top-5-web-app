@@ -32,23 +32,29 @@
 // the dashboard. Both copies are gone. /streaks still answers, and sends the
 // browser to /leaderboard, so an old bookmark does not 404.
 
-import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { Suspense, lazy, useEffect, useId, useMemo, useRef, useState } from "react";
 import { BadgeCheck, BookOpenCheck, Dumbbell, LayoutDashboard, NotebookPen, Trophy, type LucideIcon } from "lucide-react";
 import { NavLink, Navigate, Route, Routes } from "react-router-dom";
 import { canOpenAdmin, useAuth } from "./auth";
 import { ThemeToggle } from "./theme";
 import { useBoard } from "./board";
-import { Dashboard } from "./pages/Dashboard";
-import { Admin } from "./pages/Admin";
-import { MyWeek } from "./pages/MyWeek";
-import { NotificationsPage, StaffInbox } from "./pages/Notifications";
-import { ForbiddenPage } from "./pages/Forbidden";
-import { NotFoundPage } from "./pages/NotFound";
-import { ProfilePage } from "./pages/Profile";
-import { LeaderboardPage } from "./pages/SeasonBoards";
+import { ScorecardLoading } from "./ScorecardLoading";
 import { DAY_NAMES, withAutomaticTop5 } from "./points";
 import { seasonProgress } from "./streaks";
 import { addDays, currentMonday, formatISODate, formatWeekSpan, isPastPlan } from "./weeks";
+
+// Route pages load on demand so the first script only carries the shell and
+// shared board state. Admin, Leaderboard (with confetti), Dashboard (with AG
+// Grid), and My week (with Quill) each download when opened.
+const MyWeek = lazy(() => import("./pages/MyWeek").then((module) => ({ default: module.MyWeek })));
+const Dashboard = lazy(() => import("./pages/Dashboard").then((module) => ({ default: module.Dashboard })));
+const LeaderboardPage = lazy(() => import("./pages/SeasonBoards").then((module) => ({ default: module.LeaderboardPage })));
+const ProfilePage = lazy(() => import("./pages/Profile").then((module) => ({ default: module.ProfilePage })));
+const NotificationsPage = lazy(() => import("./pages/Notifications").then((module) => ({ default: module.NotificationsPage })));
+const Admin = lazy(() => import("./pages/Admin").then((module) => ({ default: module.Admin })));
+const ForbiddenPage = lazy(() => import("./pages/Forbidden").then((module) => ({ default: module.ForbiddenPage })));
+const NotFoundPage = lazy(() => import("./pages/NotFound").then((module) => ({ default: module.NotFoundPage })));
+const StaffInbox = lazy(() => import("./pages/StaffInbox").then((module) => ({ default: module.StaffInbox })));
 
 export function App() {
   const {
@@ -143,7 +149,11 @@ export function App() {
               ))}
             </span>
           ) : null}
-          {staff ? <StaffInbox /> : null}
+          {staff ? (
+            <Suspense fallback={null}>
+              <StaffInbox />
+            </Suspense>
+          ) : null}
           {user ? (
             <AccountMenu
               staff={staff}
@@ -223,17 +233,19 @@ export function App() {
         </p>
       ) : null}
       {/* My week edits one person. Dashboard is the same week, read only. */}
-      <Routes>
-        <Route path="/" element={<MyWeek />} />
-        <Route path="/dashboard" element={<Dashboard />} />
-        <Route path="/leaderboard" element={<LeaderboardPage />} />
-        <Route path="/profile" element={<ProfilePage />} />
-        <Route path="/notifications" element={<NotificationsPage />} />
-        {/* Old Streaks address. The tracker is on the Leaderboard now. */}
-        <Route path="/streaks" element={<Navigate to="/leaderboard" replace />} />
-        <Route path="/admin" element={<AdminGate />} />
-        <Route path="*" element={<NotFoundPage />} />
-      </Routes>
+      <Suspense fallback={<ScorecardLoading />}>
+        <Routes>
+          <Route path="/" element={<MyWeek />} />
+          <Route path="/dashboard" element={<Dashboard />} />
+          <Route path="/leaderboard" element={<LeaderboardPage />} />
+          <Route path="/profile" element={<ProfilePage />} />
+          <Route path="/notifications" element={<NotificationsPage />} />
+          {/* Old Streaks address. The tracker is on the Leaderboard now. */}
+          <Route path="/streaks" element={<Navigate to="/leaderboard" replace />} />
+          <Route path="/admin" element={<AdminGate />} />
+          <Route path="*" element={<NotFoundPage />} />
+        </Routes>
+      </Suspense>
     </div>
   );
 }

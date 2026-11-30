@@ -10,11 +10,11 @@
 import { BadgeCheck, BookOpenCheck, Dumbbell, type LucideIcon } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useBoard } from "../board";
-import { useDraftText } from "../cells";
 import { DAY_NAMES, completedTaskCount, dailyPoints, taskHasText, withAutomaticTop5 } from "../points";
 import { TASK_SLOTS } from "../taskSlots";
 import { TaskEditor, TaskHtml } from "../taskRich";
 import type { DayRow } from "../types";
+import { useDraftText } from "../useDraftText";
 import { addDays, formatISODate, parseISODate } from "../weeks";
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
