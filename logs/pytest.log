@@ -1,0 +1,14 @@
+2026-12-01 14:08:09 ERROR Error publishing Top 5 home tab
+Traceback (most recent call last):
+  File "C:\Users\impat\OneDrive\Desktop\GitHhub Repository\top5-slack-app\listeners\events\app_home_opened.py", line 19, in app_home_opened_callback
+    service.publish_home_tab(client, str(event["user"]))
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Python314\Lib\unittest\mock.py", line 1176, in __call__
+    return self._mock_call(*args, **kwargs)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "C:\Python314\Lib\unittest\mock.py", line 1180, in _mock_call
+    return self._execute_mock_call(*args, **kwargs)
+           ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "C:\Python314\Lib\unittest\mock.py", line 1241, in _execute_mock_call
+    raise effect
+RuntimeError: boom
