@@ -1,8 +1,0 @@
-.venv/
-.env
-.pytest_cache/
-.ruff_cache/
-logs/
-*.egg-info/
-__pycache__/
-*.pyc
